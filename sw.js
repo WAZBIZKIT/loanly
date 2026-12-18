@@ -1,5 +1,5 @@
-const CACHE = 'loanly-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'mascot-wave.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'loanly-v3';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'mascot-wave.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'anjay.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
