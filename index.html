@@ -1243,21 +1243,27 @@ startLoanly(LoanlyApp);
 </script>
 <script>
 (function () {
-  var hit = {}, RX = /ps\s*-?\s*5/i;
-  var SND = null;
-  function chime() {
+  var hit = {};
+  var SOUNDS = [
+    { rx: /ps\s*-?\s*5/i, file: 'anjay.mp3' },
+    { rx: /kahwin/i, file: 'fahh.mp3' }
+  ];
+  var cache = {};
+  function play(file) {
     try {
-      if (!SND) { SND = new Audio('anjay.mp3'); SND.volume = 0.9; }
-      SND.currentTime = 0; var p = SND.play(); if (p && p.catch) p.catch(function () {});
+      var a = cache[file] || (cache[file] = new Audio(file)); a.volume = 0.9;
+      a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) {}
   }
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (!el || el.tagName !== 'INPUT' || el.type !== 'text') return;
-    var on = RX.test(el.value || '');
-    var k = el.id || el.placeholder || 'x';
-    if (on && !hit[k]) chime();
-    hit[k] = on;
+    var v = el.value || '', k = el.id || el.placeholder || 'x';
+    SOUNDS.forEach(function (s, i) {
+      var on = s.rx.test(v), key = k + ':' + i;
+      if (on && !hit[key]) play(s.file);
+      hit[key] = on;
+    });
   }, true);
 })();
 if ('serviceWorker' in navigator) {
