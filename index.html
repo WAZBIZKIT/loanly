@@ -1255,6 +1255,42 @@ startLoanly(LoanlyApp);
       a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {});
     } catch (e) {}
   }
+  (function startup() {
+    var done = false;
+    function chime() {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      var ctx = new C(), t = ctx.currentTime, out = ctx.createGain();
+      out.gain.value = 0.35; out.connect(ctx.destination);
+      var dl = ctx.createDelay(); dl.delayTime.value = 0.18; var fb = ctx.createGain(); fb.gain.value = 0.35;
+      dl.connect(fb); fb.connect(dl); dl.connect(out);
+      var pad = ctx.createOscillator(), pg = ctx.createGain(); pad.type = 'sine';
+      pad.frequency.setValueAtTime(110, t); pad.frequency.exponentialRampToValueAtTime(220, t + 1.2);
+      pg.gain.setValueAtTime(0, t); pg.gain.linearRampToValueAtTime(0.5, t + 0.5); pg.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
+      pad.connect(pg); pg.connect(out); pad.start(t); pad.stop(t + 2.3);
+      [523.25, 659.25, 783.99, 987.77, 1174.66].forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), s = t + 0.35 + i * 0.09; o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.35, s + 0.02); g.gain.exponentialRampToValueAtTime(0.001, s + 1.1);
+        o.connect(g); g.connect(out); g.connect(dl); o.start(s); o.stop(s + 1.2);
+      });
+      return ctx;
+    }
+    var ctx = null;
+    function go() {
+      if (done) return;
+      try {
+        if (!ctx) {
+          ctx = chime();
+          if (!ctx || ctx.state === 'running') { done = true; off(); }
+          return;
+        }
+        done = true; off();
+        if (ctx.state !== 'running') ctx.resume();
+      } catch (e) {}
+    }
+    function off() { ['click', 'touchend', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, go, true); }); }
+    ['click', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, go, true); });
+    go();
+  })();
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (!el || el.tagName !== 'INPUT' || el.type !== 'text') return;
