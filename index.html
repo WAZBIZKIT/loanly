@@ -1298,7 +1298,7 @@ startLoanly(LoanlyApp);
       if (document.getElementById('rat-ov')) return;
       var ov = document.createElement('div'); ov.id = 'rat-ov';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center';
-      var v = document.createElement('video'); v.src = 'data:video/mp4;base64,' + RATB64; v.playsInline = true; v.setAttribute('playsinline', '');
+      var v = document.createElement('video'); var bin = atob(RATB64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); v.src = URL.createObjectURL(new Blob([arr], { type: 'video/mp4' })); v.playsInline = true; v.setAttribute('playsinline', '');
       v.style.cssText = 'width:100%;max-width:520px;max-height:100%';
       function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
       v.onended = close; ov.onclick = close; v.onerror = close;
