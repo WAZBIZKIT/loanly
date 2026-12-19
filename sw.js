@@ -1,4 +1,4 @@
-const CACHE = 'loanly-v4';
+const CACHE = 'loanly-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'mascot-wave.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'anjay.mp3', 'fahh.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // App files: network first so updates arrive, cache when offline
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
   } else if (url.hostname.endsWith('googleapis.com') || url.hostname.endsWith('gstatic.com')) {
     // Fonts: cached after first load
